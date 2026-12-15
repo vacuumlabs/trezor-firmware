@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from trezor.enums import CardanoDerivationType  # noqa: F401
     from trezor.enums import CardanoNativeScriptHashDisplayFormat  # noqa: F401
     from trezor.enums import CardanoNativeScriptType  # noqa: F401
+    from trezor.enums import CardanoPoolBlsKeyPresence  # noqa: F401
     from trezor.enums import CardanoPoolRelayType  # noqa: F401
     from trezor.enums import CardanoTxAuxiliaryDataSupplementType  # noqa: F401
     from trezor.enums import CardanoTxOutputSerializationFormat  # noqa: F401
@@ -1588,6 +1589,9 @@ if TYPE_CHECKING:
         metadata: "CardanoPoolMetadataType | None"
         owners_count: "int"
         relays_count: "int"
+        bls_key_presence: "CardanoPoolBlsKeyPresence"
+        bls_public_key: "AnyBytes | None"
+        bls_possession_proof: "AnyBytes | None"
 
         def __init__(
             self,
@@ -1602,6 +1606,9 @@ if TYPE_CHECKING:
             owners_count: "int",
             relays_count: "int",
             metadata: "CardanoPoolMetadataType | None" = None,
+            bls_key_presence: "CardanoPoolBlsKeyPresence | None" = None,
+            bls_public_key: "AnyBytes | None" = None,
+            bls_possession_proof: "AnyBytes | None" = None,
         ) -> None:
             pass
 

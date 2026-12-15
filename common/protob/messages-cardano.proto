@@ -74,6 +74,15 @@ enum CardanoPoolRelayType {
     MULTIPLE_HOST_NAME = 2;
 }
 
+/**
+ * Form of the optional bls_key field in pool registration certificates (Dijkstra+)
+ */
+enum CardanoPoolBlsKeyPresence {
+    ABSENT = 0;   // field omitted, certificate has 10 items
+    NULL = 1;     // field encoded as CBOR null
+    PRESENT = 2;  // field encoded as [bls_public_key, bls_possession_proof]
+}
+
 enum CardanoTxAuxiliaryDataSupplementType {
     NONE = 0;
     CVOTE_REGISTRATION_SIGNATURE = 1;
@@ -348,6 +357,10 @@ message CardanoPoolParametersType {
     optional CardanoPoolMetadataType metadata = 10;  // pool metadata
     required uint32 owners_count = 11;               // number of pool owners
     required uint32 relays_count = 12;               // number of pool relays
+    optional CardanoPoolBlsKeyPresence bls_key_presence = 13 [default = ABSENT];
+    optional bytes bls_public_key = 14;  // BLS12-381 G2 public key, uncompressed (192 bytes), only with PRESENT
+    optional bytes bls_possession_proof =
+        15;                              // BLS12-381 G1 proof of possession, uncompressed (96 bytes), only with PRESENT
 }
 
 /**

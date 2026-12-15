@@ -154,6 +154,11 @@ if TYPE_CHECKING:
         SINGLE_HOST_NAME = 1
         MULTIPLE_HOST_NAME = 2
 
+    class CardanoPoolBlsKeyPresence(IntEnum):
+        ABSENT = 0
+        NULL = 1
+        PRESENT = 2
+
     class CardanoTxAuxiliaryDataSupplementType(IntEnum):
         NONE = 0
         CVOTE_REGISTRATION_SIGNATURE = 1

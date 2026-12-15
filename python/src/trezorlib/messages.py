@@ -174,6 +174,12 @@ class CardanoPoolRelayType(IntEnum):
     MULTIPLE_HOST_NAME = 2
 
 
+class CardanoPoolBlsKeyPresence(IntEnum):
+    ABSENT = 0
+    NULL = 1
+    PRESENT = 2
+
+
 class CardanoTxAuxiliaryDataSupplementType(IntEnum):
     NONE = 0
     CVOTE_REGISTRATION_SIGNATURE = 1
@@ -2790,6 +2796,9 @@ class CardanoPoolParametersType(protobuf.MessageType):
         10: protobuf.Field("metadata", "CardanoPoolMetadataType", repeated=False, required=False, default=None),
         11: protobuf.Field("owners_count", "uint32", repeated=False, required=True),
         12: protobuf.Field("relays_count", "uint32", repeated=False, required=True),
+        13: protobuf.Field("bls_key_presence", "CardanoPoolBlsKeyPresence", repeated=False, required=False, default=CardanoPoolBlsKeyPresence.ABSENT),
+        14: protobuf.Field("bls_public_key", "bytes", repeated=False, required=False, default=None),
+        15: protobuf.Field("bls_possession_proof", "bytes", repeated=False, required=False, default=None),
     }
 
     def __init__(
@@ -2805,6 +2814,9 @@ class CardanoPoolParametersType(protobuf.MessageType):
         owners_count: int,
         relays_count: int,
         metadata: CardanoPoolMetadataType | None = None,
+        bls_key_presence: CardanoPoolBlsKeyPresence | None = CardanoPoolBlsKeyPresence.ABSENT,
+        bls_public_key: bytes | None = None,
+        bls_possession_proof: bytes | None = None,
     ) -> None:
         self.pool_id = pool_id
         self.vrf_key_hash = vrf_key_hash
@@ -2816,6 +2828,9 @@ class CardanoPoolParametersType(protobuf.MessageType):
         self.owners_count = owners_count
         self.relays_count = relays_count
         self.metadata = metadata
+        self.bls_key_presence = bls_key_presence
+        self.bls_public_key = bls_public_key
+        self.bls_possession_proof = bls_possession_proof
 
 
 class CardanoDRep(protobuf.MessageType):
