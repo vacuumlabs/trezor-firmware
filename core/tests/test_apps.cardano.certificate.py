@@ -3,7 +3,11 @@ from common import *  # isort:skip
 
 if not utils.BITCOIN_ONLY:
     from trezor import wire
-    from trezor.enums import CardanoCertificateType, CardanoDRepType
+    from trezor.enums import (
+        CardanoCertificateType,
+        CardanoDRepType,
+        CardanoPoolBlsKeyPresence,
+    )
     from trezor.messages import (
         CardanoDRep,
         CardanoPoolParametersType,
@@ -737,6 +741,121 @@ class TestCardanoCertificate(unittest.TestCase):
                     network_ids.MAINNET,
                     AccountPathChecker(),
                 )
+
+    def _pool_cert(self, **bls):
+        return CardanoTxCertificate(
+            type=CardanoCertificateType.STAKE_POOL_REGISTRATION,
+            pool_parameters=CardanoPoolParametersType(
+                pool_id=bytes.fromhex(
+                    "f61c42cbf7c8c53af3f520508212ad3e72f674f957fe23ff0acb4973"
+                ),
+                vrf_key_hash=bytes.fromhex(
+                    "198890ad6c92e80fbdab554dda02da9fb49d001bbd96181f3e07f7a6ab0d0640"
+                ),
+                pledge=500000000,
+                cost=340000000,
+                margin_numerator=1,
+                margin_denominator=2,
+                reward_account="stake1uya87zwnmax0v6nnn8ptqkl6ydx4522kpsc3l3wmf3yswygwx45el",
+                owners_count=1,
+                relays_count=1,
+                metadata=None,
+                **bls,
+            ),
+        )
+
+    def _validate_pool(self, **bls):
+        certificates.validate(
+            self._pool_cert(**bls),
+            protocol_magics.MAINNET,
+            network_ids.MAINNET,
+            AccountPathChecker(),
+        )
+
+    def test_validate_pool_bls_key_valid(self):
+        key = b"\x11" * 192
+        proof = b"\x22" * 96
+        self._validate_pool()
+        self._validate_pool(bls_key_presence=CardanoPoolBlsKeyPresence.ABSENT)
+        self._validate_pool(bls_key_presence=CardanoPoolBlsKeyPresence.NULL)
+        self._validate_pool(
+            bls_key_presence=CardanoPoolBlsKeyPresence.PRESENT,
+            bls_public_key=key,
+            bls_possession_proof=proof,
+        )
+
+    def test_validate_pool_bls_key_invalid(self):
+        key = b"\x11" * 192
+        proof = b"\x22" * 96
+        present = CardanoPoolBlsKeyPresence.PRESENT
+        invalid = [
+            dict(bls_key_presence=present, bls_possession_proof=proof),
+            dict(bls_key_presence=present, bls_public_key=key),
+            dict(bls_key_presence=present),
+        ]
+        for n in (96, 191, 193):
+            invalid.append(
+                dict(
+                    bls_key_presence=present,
+                    bls_public_key=b"\x11" * n,
+                    bls_possession_proof=proof,
+                )
+            )
+        for n in (48, 95, 97):
+            invalid.append(
+                dict(
+                    bls_key_presence=present,
+                    bls_public_key=key,
+                    bls_possession_proof=b"\x22" * n,
+                )
+            )
+        for presence in (
+            CardanoPoolBlsKeyPresence.ABSENT,
+            CardanoPoolBlsKeyPresence.NULL,
+        ):
+            invalid.append(dict(bls_key_presence=presence, bls_public_key=key))
+            invalid.append(dict(bls_key_presence=presence, bls_possession_proof=proof))
+        # default presence (ABSENT) with data
+        invalid.append(dict(bls_public_key=key))
+        invalid.append(dict(bls_possession_proof=proof))
+        for bls in invalid:
+            with self.assertRaises(wire.ProcessError):
+                self._validate_pool(**bls)
+
+    def test_cborize_pool_registration_bls_key(self):
+        key = b"\x11" * 192
+        proof = b"\x22" * 96
+        pledge = 500000000
+
+        cert = self._pool_cert()
+        self.assertEqual(
+            certificates.pool_registration_items_count(cert.pool_parameters), 10
+        )
+        items = tuple(certificates.cborize_pool_registration_init(cert))
+        self.assertEqual(len(items), 7)
+        self.assertEqual(items[3], pledge)
+
+        cert = self._pool_cert(bls_key_presence=CardanoPoolBlsKeyPresence.NULL)
+        self.assertEqual(
+            certificates.pool_registration_items_count(cert.pool_parameters), 11
+        )
+        items = tuple(certificates.cborize_pool_registration_init(cert))
+        self.assertEqual(len(items), 8)
+        self.assertIsNone(items[3])
+        self.assertEqual(items[4], pledge)
+
+        cert = self._pool_cert(
+            bls_key_presence=CardanoPoolBlsKeyPresence.PRESENT,
+            bls_public_key=key,
+            bls_possession_proof=proof,
+        )
+        self.assertEqual(
+            certificates.pool_registration_items_count(cert.pool_parameters), 11
+        )
+        items = tuple(certificates.cborize_pool_registration_init(cert))
+        self.assertEqual(len(items), 8)
+        self.assertEqual(items[3], [key, proof])
+        self.assertEqual(items[4], pledge)
 
 
 if __name__ == "__main__":

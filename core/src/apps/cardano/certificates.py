@@ -1,7 +1,12 @@
 from micropython import const
 from typing import TYPE_CHECKING
 
-from trezor.enums import CardanoCertificateType, CardanoDRepType, CardanoPoolRelayType
+from trezor.enums import (
+    CardanoCertificateType,
+    CardanoDRepType,
+    CardanoPoolBlsKeyPresence,
+    CardanoPoolRelayType,
+)
 from trezor.wire import ProcessError
 
 from . import addresses
@@ -23,6 +28,8 @@ _VRF_KEY_HASH_SIZE = const(32)
 _POOL_METADATA_HASH_SIZE = const(32)
 _IPV4_ADDRESS_SIZE = const(4)
 _IPV6_ADDRESS_SIZE = const(16)
+_BLS_PUBLIC_KEY_SIZE = const(192)
+_BLS_POSSESSION_PROOF_SIZE = const(96)
 
 _MAX_URL_LENGTH = const(128)
 _MAX_PORT_NUMBER = const(65535)
@@ -198,6 +205,15 @@ def cborize_stake_credential(
     raise RuntimeError
 
 
+def pool_registration_items_count(
+    pool_parameters: messages.CardanoPoolParametersType,
+) -> int:
+    # the optional BLS key item is present (as null or as a pair) unless ABSENT
+    if pool_parameters.bls_key_presence == CardanoPoolBlsKeyPresence.ABSENT:
+        return 10
+    return 11
+
+
 def cborize_pool_registration_init(
     certificate: messages.CardanoTxCertificate,
 ) -> CborSequence:
@@ -208,10 +224,21 @@ def cborize_pool_registration_init(
     pool_parameters = certificate.pool_parameters
     assert pool_parameters is not None
 
-    return (
+    bls_key_presence = pool_parameters.bls_key_presence  # local_cache_attribute
+    bls_items: tuple[Any, ...] = ()
+    if bls_key_presence == CardanoPoolBlsKeyPresence.NULL:
+        bls_items = (None,)
+    elif bls_key_presence == CardanoPoolBlsKeyPresence.PRESENT:
+        bls_items = (
+            [pool_parameters.bls_public_key, pool_parameters.bls_possession_proof],
+        )
+
+    head = (
         certificate.type,
         pool_parameters.pool_id,
         pool_parameters.vrf_key_hash,
+    )
+    tail = (
         pool_parameters.pledge,
         pool_parameters.cost,
         cbor.Tagged(
@@ -225,6 +252,7 @@ def cborize_pool_registration_init(
         # in _validate_pool_parameters
         addresses.get_bytes_unsafe(pool_parameters.reward_account),
     )
+    return head + bls_items + tail
 
 
 def assert_cond(condition: bool) -> None:
@@ -247,6 +275,16 @@ def _validate_pool_parameters(
     assert_cond(pool_parameters.margin_denominator > 0)
     assert_cond(pool_parameters.margin_numerator <= pool_parameters.margin_denominator)
     assert_cond(pool_parameters.owners_count > 0)
+
+    bls_key = pool_parameters.bls_public_key
+    bls_proof = pool_parameters.bls_possession_proof
+    if pool_parameters.bls_key_presence == CardanoPoolBlsKeyPresence.PRESENT:
+        assert_cond(bls_key is not None and len(bls_key) == _BLS_PUBLIC_KEY_SIZE)
+        assert_cond(
+            bls_proof is not None and len(bls_proof) == _BLS_POSSESSION_PROOF_SIZE
+        )
+    else:
+        assert_cond(bls_key is None and bls_proof is None)
 
     addresses.validate_reward_address(
         pool_parameters.reward_account, protocol_magic, network_id
