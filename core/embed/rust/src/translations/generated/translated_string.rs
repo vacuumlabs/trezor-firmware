@@ -1524,6 +1524,14 @@ pub enum TranslatedString {
     bitcoin__title_key_template = 1337,  // "Key @{0}"
     bitcoin__title_register_policy = 1338,  // "Register policy"
     bitcoin__view_descriptor = 1339,  // "View descriptor"
+    #[cfg(feature = "universal_fw")]
+    cardano__pool_bls_key = 1340,  // "BLS key"
+    #[cfg(feature = "universal_fw")]
+    cardano__pool_bls_key_not_included = 1341,  // "Not included"
+    #[cfg(feature = "universal_fw")]
+    cardano__pool_bls_key_null = 1342,  // "None (null)"
+    #[cfg(feature = "universal_fw")]
+    cardano__pool_bls_proof = 1343,  // "BLS proof"
 }
 
 impl TranslatedString {
@@ -2871,6 +2879,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", feature = "universal_fw"))]
@@ -4216,6 +4228,10 @@ impl TranslatedString {
                 18101,
                 18116,
                 18131,
+                18138,
+                18150,
+                18161,
+                18170,
             ];
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -5560,6 +5576,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -6905,6 +6925,10 @@ impl TranslatedString {
                 18101,
                 18116,
                 18131,
+                18138,
+                18150,
+                18161,
+                18170,
             ];
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -8249,6 +8273,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -9594,6 +9622,10 @@ impl TranslatedString {
                 18101,
                 18116,
                 18131,
+                18138,
+                18150,
+                18161,
+                18170,
             ];
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -10938,6 +10970,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -12283,6 +12319,10 @@ impl TranslatedString {
                 18101,
                 18116,
                 18131,
+                18138,
+                18150,
+                18161,
+                18170,
             ];
 
         } else if #[cfg(feature = "layout_caesar")] {
@@ -13628,6 +13668,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", feature = "universal_fw"))]
@@ -14973,6 +15017,10 @@ impl TranslatedString {
                 17360,
                 17375,
                 17390,
+                17397,
+                17409,
+                17420,
+                17429,
             ];
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -16317,6 +16365,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -17662,6 +17714,10 @@ impl TranslatedString {
                 17360,
                 17375,
                 17390,
+                17397,
+                17409,
+                17420,
+                17429,
             ];
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -19006,6 +19062,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -20351,6 +20411,10 @@ impl TranslatedString {
                 17360,
                 17375,
                 17390,
+                17397,
+                17409,
+                17420,
+                17429,
             ];
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -21695,6 +21759,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -23040,6 +23108,10 @@ impl TranslatedString {
                 17360,
                 17375,
                 17390,
+                17397,
+                17409,
+                17420,
+                17429,
             ];
 
         } else if #[cfg(feature = "layout_delizia")] {
@@ -24385,6 +24457,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", feature = "universal_fw"))]
@@ -25730,6 +25806,10 @@ impl TranslatedString {
                 19593,
                 19608,
                 19623,
+                19630,
+                19642,
+                19653,
+                19662,
             ];
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -27074,6 +27154,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -28419,6 +28503,10 @@ impl TranslatedString {
                 19593,
                 19608,
                 19623,
+                19630,
+                19642,
+                19653,
+                19662,
             ];
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -29763,6 +29851,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -31108,6 +31200,10 @@ impl TranslatedString {
                 19593,
                 19608,
                 19623,
+                19630,
+                19642,
+                19653,
+                19662,
             ];
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -32452,6 +32548,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -33797,6 +33897,10 @@ impl TranslatedString {
                 19593,
                 19608,
                 19623,
+                19630,
+                19642,
+                19653,
+                19662,
             ];
 
         } else if #[cfg(feature = "layout_eckhart")] {
@@ -35142,6 +35246,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", feature = "universal_fw"))]
@@ -36487,6 +36595,10 @@ impl TranslatedString {
                 20692,
                 20707,
                 20722,
+                20729,
+                20741,
+                20752,
+                20761,
             ];
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -37831,6 +37943,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(feature = "debug", not(feature = "universal_fw")))]
@@ -39176,6 +39292,10 @@ impl TranslatedString {
                 20692,
                 20707,
                 20722,
+                20729,
+                20741,
+                20752,
+                20761,
             ];
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -40520,6 +40640,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), feature = "universal_fw"))]
@@ -41865,6 +41989,10 @@ impl TranslatedString {
                 20692,
                 20707,
                 20722,
+                20729,
+                20741,
+                20752,
+                20761,
             ];
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -43209,6 +43337,10 @@ impl TranslatedString {
                 "Key @{0}",
                 "Register policy",
                 "View descriptor",
+                "BLS key",
+                "Not included",
+                "None (null)",
+                "BLS proof",
             );
 
             #[cfg(all(not(feature = "debug"), not(feature = "universal_fw")))]
@@ -44554,6 +44686,10 @@ impl TranslatedString {
                 20692,
                 20707,
                 20722,
+                20729,
+                20741,
+                20752,
+                20761,
             ];
 
         }
@@ -44861,6 +44997,14 @@ impl TranslatedString {
         (Qstr::MP_QSTR_cardano__pointer, Self::cardano__pointer),
         #[cfg(feature = "universal_fw")]
         (Qstr::MP_QSTR_cardano__policy_id, Self::cardano__policy_id),
+        #[cfg(feature = "universal_fw")]
+        (Qstr::MP_QSTR_cardano__pool_bls_key, Self::cardano__pool_bls_key),
+        #[cfg(feature = "universal_fw")]
+        (Qstr::MP_QSTR_cardano__pool_bls_key_not_included, Self::cardano__pool_bls_key_not_included),
+        #[cfg(feature = "universal_fw")]
+        (Qstr::MP_QSTR_cardano__pool_bls_key_null, Self::cardano__pool_bls_key_null),
+        #[cfg(feature = "universal_fw")]
+        (Qstr::MP_QSTR_cardano__pool_bls_proof, Self::cardano__pool_bls_proof),
         #[cfg(feature = "universal_fw")]
         (Qstr::MP_QSTR_cardano__pool_metadata_hash, Self::cardano__pool_metadata_hash),
         #[cfg(feature = "universal_fw")]

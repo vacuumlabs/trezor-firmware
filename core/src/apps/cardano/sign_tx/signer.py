@@ -818,7 +818,9 @@ class Signer:
         if certificate.type == CardanoCertificateType.STAKE_POOL_REGISTRATION:
             assert certificate.pool_parameters is not None
             await layout.confirm_stake_pool_parameters(
-                certificate.pool_parameters, self.msg.network_id
+                certificate.pool_parameters,
+                self.msg.network_id,
+                self.should_show_details,
             )
             await layout.confirm_stake_pool_metadata(
                 certificate.pool_parameters.metadata

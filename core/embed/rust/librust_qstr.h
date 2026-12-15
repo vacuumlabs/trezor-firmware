@@ -1256,6 +1256,10 @@ static void _librust_qstrs(void) {
   MP_QSTR_cardano__pledge;
   MP_QSTR_cardano__pointer;
   MP_QSTR_cardano__policy_id;
+  MP_QSTR_cardano__pool_bls_key;
+  MP_QSTR_cardano__pool_bls_key_not_included;
+  MP_QSTR_cardano__pool_bls_key_null;
+  MP_QSTR_cardano__pool_bls_proof;
   MP_QSTR_cardano__pool_metadata_hash;
   MP_QSTR_cardano__pool_metadata_url;
   MP_QSTR_cardano__pool_owner;

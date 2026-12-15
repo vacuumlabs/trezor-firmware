@@ -7,6 +7,7 @@ from trezor.enums import (
     CardanoCertificateType,
     CardanoDRepType,
     CardanoNativeScriptType,
+    CardanoPoolBlsKeyPresence,
 )
 from trezor.strings import format_amount, format_amount_unit
 from trezor.ui import layouts
@@ -753,31 +754,56 @@ async def confirm_certificate(
 async def confirm_stake_pool_parameters(
     pool_parameters: messages.CardanoPoolParametersType,
     network_id: int,
+    show_details: bool,
 ) -> None:
     margin_percentage = (
         100.0 * pool_parameters.margin_numerator / pool_parameters.margin_denominator
     )
     percentage_formatted = str(float(margin_percentage)).rstrip("0").rstrip(".")
+    props: list[PropertyType] = [
+        (
+            TR.cardano__stake_pool_registration_pool_id,
+            format_stake_pool_id(pool_parameters.pool_id),
+            True,
+        ),
+    ]
+    if show_details:
+        # the BLS key follows the pool id and VRF key hash in the certificate
+        props.extend(_format_pool_bls_key(pool_parameters))
+    props.append(
+        (TR.cardano__pool_reward_account, pool_parameters.reward_account, True)
+    )
+    props.append(
+        (
+            None,
+            f"{TR.cardano__pledge}: {format_coin_amount(pool_parameters.pledge, network_id)}\n"
+            + f"{TR.cardano__cost}: {format_coin_amount(pool_parameters.cost, network_id)}\n"
+            + f"{TR.cardano__margin}: {percentage_formatted}%",
+            None,
+        )
+    )
     await confirm_properties(
         "confirm_pool_registration",
         TR.cardano__confirm_transaction,
-        (
-            (
-                TR.cardano__stake_pool_registration_pool_id,
-                format_stake_pool_id(pool_parameters.pool_id),
-                True,
-            ),
-            (TR.cardano__pool_reward_account, pool_parameters.reward_account, True),
-            (
-                None,
-                f"{TR.cardano__pledge}: {format_coin_amount(pool_parameters.pledge, network_id)}\n"
-                + f"{TR.cardano__cost}: {format_coin_amount(pool_parameters.cost, network_id)}\n"
-                + f"{TR.cardano__margin}: {percentage_formatted}%",
-                None,
-            ),
-        ),
+        props,
         br_code=BRT_Other,
     )
+
+
+def _format_pool_bls_key(
+    pool_parameters: messages.CardanoPoolParametersType,
+) -> list[PropertyType]:
+    presence = pool_parameters.bls_key_presence
+    if presence == CardanoPoolBlsKeyPresence.PRESENT:
+        assert pool_parameters.bls_public_key is not None  # _validate_pool_parameters
+        assert pool_parameters.bls_possession_proof is not None
+        return [
+            (TR.cardano__pool_bls_key, pool_parameters.bls_public_key, True),
+            (TR.cardano__pool_bls_proof, pool_parameters.bls_possession_proof, True),
+        ]
+    if presence == CardanoPoolBlsKeyPresence.NULL:
+        return [(TR.cardano__pool_bls_key, TR.cardano__pool_bls_key_null, False)]
+    return [(TR.cardano__pool_bls_key, TR.cardano__pool_bls_key_not_included, False)]
 
 
 async def confirm_stake_pool_owner(
