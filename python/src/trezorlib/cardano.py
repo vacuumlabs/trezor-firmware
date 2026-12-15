@@ -960,8 +960,12 @@ def sign_tx(
 ) -> dict[str, Any]:
     if session.version < CARDANO_POOL_BLS_KEY_MIN_VERSION and any(
         certificate.pool_parameters is not None
-        and certificate.pool_parameters.bls_key_presence
-        != m.CardanoPoolBlsKeyPresence.ABSENT
+        and (
+            certificate.pool_parameters.bls_key_presence
+            != m.CardanoPoolBlsKeyPresence.ABSENT
+            or certificate.pool_parameters.bls_public_key is not None
+            or certificate.pool_parameters.bls_possession_proof is not None
+        )
         for certificate, _ in certificates
     ):
         min_version = ".".join(str(x) for x in CARDANO_POOL_BLS_KEY_MIN_VERSION)

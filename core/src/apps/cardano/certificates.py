@@ -30,6 +30,7 @@ _IPV4_ADDRESS_SIZE = const(4)
 _IPV6_ADDRESS_SIZE = const(16)
 _BLS_PUBLIC_KEY_SIZE = const(192)
 _BLS_POSSESSION_PROOF_SIZE = const(96)
+_POOL_REGISTRATION_BASE_ITEMS_COUNT = const(10)
 
 _MAX_URL_LENGTH = const(128)
 _MAX_PORT_NUMBER = const(65535)
@@ -210,8 +211,8 @@ def pool_registration_items_count(
 ) -> int:
     # the optional BLS key item is present (as null or as a pair) unless ABSENT
     if pool_parameters.bls_key_presence == CardanoPoolBlsKeyPresence.ABSENT:
-        return 10
-    return 11
+        return _POOL_REGISTRATION_BASE_ITEMS_COUNT
+    return _POOL_REGISTRATION_BASE_ITEMS_COUNT + 1
 
 
 def cborize_pool_registration_init(

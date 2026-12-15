@@ -96,7 +96,7 @@ class FakeSession:
         raise AssertionError("the device must not be called")
 
 
-def _sign_tx(session, bls_key_presence):
+def _sign_tx(session, bls_key_presence, **pool_kwargs):
     certificate = messages.CardanoTxCertificate(
         type=messages.CardanoCertificateType.STAKE_POOL_REGISTRATION,
         pool_parameters=messages.CardanoPoolParametersType(
@@ -110,6 +110,7 @@ def _sign_tx(session, bls_key_presence):
             owners_count=0,
             relays_count=0,
             bls_key_presence=bls_key_presence,
+            **pool_kwargs,
         ),
     )
     return cardano.sign_tx(
@@ -145,3 +146,28 @@ def test_sign_tx_old_firmware_allows_absent_bls_key():
     # ABSENT passes the version guard and reaches the device call
     with pytest.raises(AssertionError, match="must not be called"):
         _sign_tx(FakeSession((2, 0, 0)), messages.CardanoPoolBlsKeyPresence.ABSENT)
+
+
+def test_sign_tx_new_firmware_allows_present_bls_key():
+    # PRESENT passes the version guard on new firmware and reaches the device call
+    with pytest.raises(AssertionError, match="must not be called"):
+        _sign_tx(
+            FakeSession(cardano.CARDANO_POOL_BLS_KEY_MIN_VERSION),
+            messages.CardanoPoolBlsKeyPresence.PRESENT,
+            bls_public_key=b"\x01" * 192,
+            bls_possession_proof=b"\x02" * 96,
+        )
+
+
+def test_sign_tx_old_firmware_rejects_absent_with_key_set():
+    min_version = ".".join(str(x) for x in cardano.CARDANO_POOL_BLS_KEY_MIN_VERSION)
+    old = (cardano.CARDANO_POOL_BLS_KEY_MIN_VERSION[0], 0, 0)
+    with pytest.raises(
+        ValueError,
+        match=f"Cardano pool BLS key requires firmware {min_version} or newer",
+    ):
+        _sign_tx(
+            FakeSession(old),
+            messages.CardanoPoolBlsKeyPresence.ABSENT,
+            bls_public_key=b"\x01" * 192,
+        )

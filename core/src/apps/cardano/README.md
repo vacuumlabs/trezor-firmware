@@ -205,7 +205,7 @@ A pool registration certificate may carry an optional BLS key (a public key and 
 
 The key is shown to the user only when "Show details" is enabled: `PRESENT` shows "BLS key" and "BLS proof" in hex, `NULL` shows "BLS key: None (null)" and `ABSENT` shows "BLS key: Not included". Without "Show details" nothing is shown, but the key is still part of the signed transaction body hash.
 
-Trezor performs no BLS cryptography. It only checks the lengths and carries the bytes into the transaction body hash. Verifying the proof of possession and the subgroup membership is the job of the ledger (the POOL rule), so a bad key makes the transaction invalid on chain but cannot cause the device to sign anything the user did not see.
+Trezor performs no BLS cryptography. It only checks the lengths and carries the bytes into the transaction body hash. Verifying the proof of possession and the subgroup membership is the job of the ledger (the POOL rule), so a bad key or proof only makes the transaction invalid on chain. The BLS key cannot move funds or change control of the owner's stake.
 
 #### Multi-sig transaction
 
