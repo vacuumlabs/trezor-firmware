@@ -73,8 +73,6 @@ _BABBAGE_OUTPUT_KEY_REFERENCE_SCRIPT = const(3)
 _DATUM_OPTION_KEY_HASH = const(0)
 _DATUM_OPTION_KEY_INLINE = const(1)
 
-_POOL_REGISTRATION_CERTIFICATE_ITEMS_COUNT = const(10)
-
 
 class SuiteTxType(IntEnum):
     """
@@ -769,7 +767,7 @@ class Signer:
                 assert pool_parameters is not None  # _validate_certificate
 
                 pool_items_list: HashBuilderList = HashBuilderList(
-                    _POOL_REGISTRATION_CERTIFICATE_ITEMS_COUNT
+                    certificates.pool_registration_items_count(pool_parameters)
                 )
                 with certificates_set.append(pool_items_list):
                     for item in certificates.cborize_pool_registration_init(

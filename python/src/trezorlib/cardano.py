@@ -379,6 +379,31 @@ def parse_native_script(native_script: dict) -> m.CardanoNativeScript:
     )
 
 
+def _parse_pool_bls_key(
+    pool_parameters: dict,
+) -> tuple[m.CardanoPoolBlsKeyPresence, bytes | None, bytes | None]:
+    """Parse the optional `bls_key` of stake pool parameters.
+
+    A missing `bls_key` means the field is absent from the certificate, `null` means
+    it is serialized as CBOR null, and an object `{"public_key": ..., "possession_proof":
+    ...}` means the key is present.
+    """
+    if "bls_key" not in pool_parameters:
+        return m.CardanoPoolBlsKeyPresence.ABSENT, None, None
+
+    bls_key = pool_parameters["bls_key"]
+    if bls_key is None:
+        return m.CardanoPoolBlsKeyPresence.NULL, None, None
+
+    public_key = bls_key.get("public_key")
+    possession_proof = bls_key.get("possession_proof")
+    return (
+        m.CardanoPoolBlsKeyPresence.PRESENT,
+        bytes.fromhex(public_key) if public_key is not None else None,
+        bytes.fromhex(possession_proof) if possession_proof is not None else None,
+    )
+
+
 def parse_certificate(certificate: dict) -> CertificateWithPoolOwnersAndRelays:
     CERTIFICATE_MISSING_FIELDS_ERROR = ValueError(
         "The certificate is missing some fields"
@@ -472,6 +497,10 @@ def parse_certificate(certificate: dict) -> CertificateWithPoolOwnersAndRelays:
             for pool_relay in pool_parameters.get("relays", [])
         ]
 
+        bls_key_presence, bls_public_key, bls_possession_proof = _parse_pool_bls_key(
+            pool_parameters
+        )
+
         return (
             m.CardanoTxCertificate(
                 type=certificate_type,
@@ -486,6 +515,9 @@ def parse_certificate(certificate: dict) -> CertificateWithPoolOwnersAndRelays:
                     metadata=pool_metadata,
                     owners_count=len(owners),
                     relays_count=len(relays),
+                    bls_key_presence=bls_key_presence,
+                    bls_public_key=bls_public_key,
+                    bls_possession_proof=bls_possession_proof,
                 ),
             ),
             (owners, relays),
