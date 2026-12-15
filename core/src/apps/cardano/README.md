@@ -199,6 +199,14 @@ Including inputs with a path would cause the transaction to be signed by such a 
 
 Just like a pool registration certificate, other certificates and withdrawals are also signed by the user's staking keys. Allowing other certificates and withdrawals to be included in the transaction might thus cause the user to inadvertently sign a delegation certificate or withdrawal along with the pool registration.
 
+#### Pool registration BLS key
+
+A pool registration certificate may carry an optional BLS key (a public key and its proof of possession) after the VRF key hash. There are three forms, selected by `bls_key_presence`: `ABSENT` (nothing is serialized, the certificate has 10 items), `NULL` (CBOR `null`, 11 items) and `PRESENT` (`[public_key, possession_proof]`, 11 items). A host must send the key and the proof only with `PRESENT`, and then exactly 192 and 96 bytes; any other combination is rejected as an invalid certificate.
+
+The key is shown to the user only when "Show details" is enabled: `PRESENT` shows "BLS key" and "BLS proof" in hex, `NULL` shows "BLS key: None (null)" and `ABSENT` shows "BLS key: Not included". Without "Show details" nothing is shown, but the key is still part of the signed transaction body hash.
+
+Trezor performs no BLS cryptography. It only checks the lengths and carries the bytes into the transaction body hash. Verifying the proof of possession and the subgroup membership is the job of the ledger (the POOL rule), so a bad key makes the transaction invalid on chain but cannot cause the device to sign anything the user did not see.
+
 #### Multi-sig transaction
 
 Represents a multi-sig transaction using native scripts. Script credentials must be used in certificates and withdrawals when signing a multi-sig transaction. Ordinary (1852') witness requests are not allowed and all the witness requests are shown. Transaction cannot contain a pool registration certificate or items related to Plutus script evaluation (collateral inputs, ...).

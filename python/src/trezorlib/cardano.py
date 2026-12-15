@@ -37,6 +37,10 @@ NETWORK_IDS = {"mainnet": 1, "testnet": 0}
 
 MAX_CHUNK_SIZE = 1024
 
+# Placeholder (current firmware version): must be set to the actual release version
+# that adds the pool registration BLS key.
+CARDANO_POOL_BLS_KEY_MIN_VERSION = (2, 13, 3)
+
 REQUIRED_FIELDS_TRANSACTION = ("inputs", "outputs")
 REQUIRED_FIELDS_INPUT = ("prev_hash", "prev_index")
 REQUIRED_FIELDS_CERTIFICATE = ("type",)
@@ -395,12 +399,19 @@ def _parse_pool_bls_key(
     if bls_key is None:
         return m.CardanoPoolBlsKeyPresence.NULL, None, None
 
-    public_key = bls_key.get("public_key")
-    possession_proof = bls_key.get("possession_proof")
+    if (
+        not isinstance(bls_key, dict)
+        or "public_key" not in bls_key
+        or "possession_proof" not in bls_key
+    ):
+        raise ValueError(
+            "bls_key must be null or an object with public_key and possession_proof"
+        )
+
     return (
         m.CardanoPoolBlsKeyPresence.PRESENT,
-        bytes.fromhex(public_key) if public_key is not None else None,
-        bytes.fromhex(possession_proof) if possession_proof is not None else None,
+        bytes.fromhex(bls_key["public_key"]),
+        bytes.fromhex(bls_key["possession_proof"]),
     )
 
 
@@ -947,6 +958,17 @@ def sign_tx(
     tag_cbor_sets: bool = False,
     payment_req: m.PaymentRequest | None = None,
 ) -> dict[str, Any]:
+    if session.version < CARDANO_POOL_BLS_KEY_MIN_VERSION and any(
+        certificate.pool_parameters is not None
+        and certificate.pool_parameters.bls_key_presence
+        != m.CardanoPoolBlsKeyPresence.ABSENT
+        for certificate, _ in certificates
+    ):
+        min_version = ".".join(str(x) for x in CARDANO_POOL_BLS_KEY_MIN_VERSION)
+        raise ValueError(
+            f"Cardano pool BLS key requires firmware {min_version} or newer"
+        )
+
     witness_requests = _get_witness_requests(
         inputs,
         certificates,
